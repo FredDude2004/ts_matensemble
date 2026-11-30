@@ -1,4 +1,4 @@
-from .probabilities import *
+from probabilities import *
 
 SMALL = {"K": small_k, "T": 1_000}
 MEDIUM = {"K": medium_k, "T": 10_000}
