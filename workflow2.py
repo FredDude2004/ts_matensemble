@@ -15,7 +15,9 @@ pipe = Pipeline()
 # --------------------------------------------------
 
 
-def bernoulli_thompson_sampling(probabilities, alpha, beta, rng):
+def bernoulli_thompson_sampling(
+    probabilities: str, alpha: np.array, beta: np.array, rng
+):
     """Select an arm and observe its Bernoulli reward."""
 
     theta = rng.beta(alpha, beta)

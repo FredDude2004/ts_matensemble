@@ -10,6 +10,28 @@ from .arms import *
 pipe = Pipeline()
 rng = random.Random(sys.argv[0])
 
+def thompson_sampling(
+    probabilities: str, alpha: np.array, beta: np.array, rng
+):
+    """Select an arm and observe its Bernoulli reward."""
+
+    theta = rng.beta(alpha, beta)
+
+    chosen_arm = int(np.argmax(theta))
+
+    reward = int(rng.random() < probabilities[chosen_arm])
+
+    return chosen_arm, reward
+
+
+def update_distribution(alpha: np.array, beta:np.array, chosen_arm: int, reward: int):
+    """Update the posterior distribution for the selected arm."""
+
+    if reward == 1:
+        alpha[chosen_arm] += 1
+    else:
+        beta[chosen_arm] += 1
+
 
 @pipe.chore()
 def setup_experiment(K, T):
@@ -17,28 +39,37 @@ def setup_experiment(K, T):
 
 
 @pipe.chore()
-def bernoulli_thompson_sampling(alpha, beta):
+def run_experiment(state, probabilities_file, num_rounds):
     """Perform general thompson sampling with K arms and T time steps"""
-    theta = []
+    probabilities = np.load(probabilities_file)
 
-    for i in range(len(probabilities)):
-        theta.append(np.random.beta(alpha[i], beta[i]))
+    rng = np.random.default_rng(seed)
 
-    chosen_arm = np.argmax(theta)
+    alpha = np.array(state["alpha"], dtype=np.int64)
+    beta = np.array(state["beta"], dtype=np.int64)
 
-    reward = 1 if np.random.random() < probabilities[chosen_arm] else 0
+    best_probability = float(np.max(probabilities))
 
-    return chosen_arm, reward
+    cumulative_regret = state["cumulative_pseudo_regret"]
 
+    for _ in range(num_rounds):
 
-@pipe.chore()
-def update_distribution(alpha, beta, chosen_arm, reward):
-    if reward == 1:
-        alpha[chosen_arm] += 1
-    else:
-        beta[chosen_arm] += 1
+        chosen_arm, reward = bernoulli_thompson_sampling(
+            probabilities, alpha, beta, rng
+        )
 
-    return alpha, beta
+        # Pseudo-regret for this round.
+        cumulative_regret += best_probability - probabilities[chosen_arm]
+
+        update_distribution(alpha, beta, chosen_arm, reward)
+
+    return {
+        "alpha": alpha.tolist(),
+        "beta": beta.tolist(),
+        "cumulative_pseudo_regret": float(cumulative_regret),
+        "rounds_completed": state["rounds_completed"] + num_rounds,
+    }
+
 
 
 def get_experiment(experiment_size):
