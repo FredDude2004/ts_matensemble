@@ -3,14 +3,15 @@ import os
 
 import numpy as np
 
+from pathlib import Path
+
 from matensemble.pipeline import Pipeline
 
 pipe = Pipeline()
 
 
-# ------------------------------------------------------------
-# Thompson Sampling
-# ------------------------------------------------------------
+# HELPERS
+# -------
 
 
 def thompson_sampling(probabilities, alpha, beta, rng):
@@ -34,34 +35,30 @@ def update_distribution(alpha, beta, chosen_arm, reward):
         beta[chosen_arm] += 1
 
 
-# ------------------------------------------------------------
-# MatEnsemble chores
-# ------------------------------------------------------------
+# CHORES
+# ------
 
 
 @pipe.chore()
-def run_experiment_chunk(
+def run_experiment(
     state,
     probabilities_file,
     num_rounds,
-    seed,
 ):
     """
     Run Thompson Sampling for a chunk of rounds.
-
-    The probability array is loaded inside the chore so that
-    MatEnsemble only has to serialize the filename.
     """
 
     probabilities = np.load(probabilities_file)
 
-    rng = np.random.default_rng(seed)
+    rng = np.random.default_rng()
 
     alpha = np.array(state["alpha"], dtype=np.int64)
     beta = np.array(state["beta"], dtype=np.int64)
 
+    # we find the best probability to calculate the regret throughout the run
+    # regret = sum(best_arm - chosen_arm for ever_run)
     best_probability = float(np.max(probabilities))
-
     cumulative_regret = state["cumulative_regret"]
     rounds_completed = state["rounds_completed"]
 
@@ -113,26 +110,33 @@ def write_report(
     beta = state["beta"]
 
     num_arms = len(probabilities)
-    rounds = state["rounds_completed"]
+    rounds = int(state["rounds_completed"])
 
     best_arm = int(np.argmax(probabilities))
     best_probability = float(probabilities[best_arm])
 
-    pulls_per_arm = [alpha[i] + beta[i] - 2 for i in range(num_arms)]
+    pulls_per_arm = np.array([alpha[i] + beta[i] - 2 for i in range(num_arms)])
 
-    total_rewards = sum(alpha) - num_arms
+    top_exploited_arm = int(np.argmax(pulls_per_arm))
+
+    total_rewards = int(sum(alpha) - num_arms)
 
     report = {
         "experiment_size": experiment_size,
-        "sweep": sweep,
+        "sweep": int(sweep),
         "number_of_arms": num_arms,
         "rounds": rounds,
         "optimal_arm_index": best_arm,
+        "top_exploited_arm": top_exploited_arm,
         "optimal_arm_probability": best_probability,
         "total_rewards": total_rewards,
-        "regret": state["cumulative_regret"],
-        "pulls_per_arm": pulls_per_arm,
+        "regret": float(state["cumulative_regret"]),
+        "pulls_per_arm": pulls_per_arm.tolist(),
     }
+
+    report_dir = Path(__file__).resolve().parent / "reports"
+    report_dir.mkdir(parents=True, exist_ok=True)
+    filename = report_dir / "small_sweep_0.json"
 
     with open(filename, "w") as file:
         json.dump(report, file, indent=4)
@@ -172,15 +176,13 @@ def main(
     experiment_size,
     round_chunk_size,
     num_sweeps,
-    seed,
 ):
     """
     Run multiple independent Thompson Sampling experiments.
     """
 
     num_rounds = get_number_of_rounds(experiment_size)
-
-    probabilities_file = f"probabilities/{experiment_size}.npy"
+    probabilities_file = Path(f"probabilities/{experiment_size}.npy").resolve()
 
     probabilities = np.load(probabilities_file)
     num_arms = len(probabilities)
@@ -191,8 +193,7 @@ def main(
     print("Number of arms:", num_arms)
     print("Number of rounds:", num_rounds)
     print("Number of sweeps:", num_sweeps)
-    print("Round chunk size:", round_chunk_size)
-    print()
+    print("Round chunk size:\n", round_chunk_size)
 
     reports = []
 
@@ -221,14 +222,10 @@ def main(
                 num_rounds - start,
             )
 
-            # Give every chunk its own deterministic RNG stream.
-            chunk_seed = seed + sweep * 1_000_000 + chunk_number
-
-            state = run_experiment_chunk(
+            state = run_experiment(
                 state,
                 probabilities_file,
                 chunk_rounds,
-                chunk_seed,
             )
 
             chunk_number += 1
@@ -245,30 +242,34 @@ def main(
 
         reports.append(report)
 
-    # --------------------------------------------------------
-    # Print all results after all sweeps have completed.
-    # --------------------------------------------------------
+    # Submit the workflow and print the results
+    future = pipe.submit()
+    future.result()
 
-    print()
-    print("=" * 60)
+    print("\n", "=" * 60)
     print("EXPERIMENT RESULTS")
     print("=" * 60)
 
-    for report in reports:
-        print()
-        print(f"Sweep: {report['sweep']}")
+    for report_reference in reports:
+        report = report_reference.result()
+        print(f"\nSweep: {report['sweep']}")
         print(f"Rounds: {report['rounds']}")
-        print(f"Optimal arm: " f"{report['optimal_arm_index']}")
-        print(f"Optimal probability: " f"{report['optimal_arm_probability']:.6f}")
-        print(f"Total rewards: " f"{report['total_rewards']}")
-        print(f"Regret: " f"{report['regret']:.6f}")
+        print(f"Optimal arm: {report['optimal_arm_index']}")
+        print(f"Optimal probability: {report['optimal_arm_probability']:.6f}")
+        print(f"Most Exploited Arm: {report['top_exploited_arm']}")
+        print(f"Total rewards: {report['total_rewards']}")
+        print(f"Regret: {report['regret']:.6f}\n\n")
 
 
 if __name__ == "__main__":
+    size = input("Enter size of experiment (small, med, large, xlarge): ")
+    chunk_size = input(
+        "Enter the number of arm pulls before updating distrubution for TS: "
+    )
+    sweeps = input("Enter how many times to run the experiement: ")
 
     main(
-        experiment_size="small",
-        round_chunk_size=100,
-        num_sweeps=10,
-        seed=42,
+        experiment_size=size,
+        round_chunk_size=int(chunk_size),
+        num_sweeps=int(sweeps),
     )

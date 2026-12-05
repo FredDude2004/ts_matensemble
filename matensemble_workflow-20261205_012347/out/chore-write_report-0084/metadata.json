@@ -1,0 +1,42 @@
+{
+  "id": "chore-write_report-0084",
+  "command": [
+    "/opt/basic/bin/python",
+    "-m",
+    "matensemble.runtime_worker",
+    "--chore-id",
+    "chore-write_report-0084",
+    "--spec-file",
+    "/ts_matensemble/matensemble_workflow-20261205_012347/out/chore-write_report-0084/chore.pickle"
+  ],
+  "chore_type": "PYTHON",
+  "resources": {
+    "num_tasks": 1,
+    "cores_per_task": 1,
+    "gpus_per_task": 0,
+    "mpi": false,
+    "env": {
+      "PYTHONPATH": "/ts_matensemble"
+    },
+    "inherit_env": true
+  },
+  "chore_qualname": "write_report",
+  "deps": [
+    "chore-run_experiment-0083"
+  ],
+  "args": [
+    {
+      "__type__": "OutputReference",
+      "chore_id": "chore-run_experiment-0083"
+    },
+    "/ts_matensemble/probabilities/small.npy",
+    "small",
+    3,
+    "reports/small_sweep_3.json"
+  ],
+  "kwargs": {},
+  "dynopro_args": {},
+  "dynopro_kwargs": {},
+  "nnodes": null,
+  "nice": 0
+}

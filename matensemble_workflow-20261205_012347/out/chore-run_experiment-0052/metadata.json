@@ -1,0 +1,40 @@
+{
+  "id": "chore-run_experiment-0052",
+  "command": [
+    "/opt/basic/bin/python",
+    "-m",
+    "matensemble.runtime_worker",
+    "--chore-id",
+    "chore-run_experiment-0052",
+    "--spec-file",
+    "/ts_matensemble/matensemble_workflow-20261205_012347/out/chore-run_experiment-0052/chore.pickle"
+  ],
+  "chore_type": "PYTHON",
+  "resources": {
+    "num_tasks": 1,
+    "cores_per_task": 1,
+    "gpus_per_task": 0,
+    "mpi": false,
+    "env": {
+      "PYTHONPATH": "/ts_matensemble"
+    },
+    "inherit_env": true
+  },
+  "chore_qualname": "run_experiment",
+  "deps": [
+    "chore-run_experiment-0051"
+  ],
+  "args": [
+    {
+      "__type__": "OutputReference",
+      "chore_id": "chore-run_experiment-0051"
+    },
+    "/ts_matensemble/probabilities/small.npy",
+    50
+  ],
+  "kwargs": {},
+  "dynopro_args": {},
+  "dynopro_kwargs": {},
+  "nnodes": null,
+  "nice": 0
+}

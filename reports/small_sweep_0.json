@@ -1,0 +1,23 @@
+{
+    "experiment_size": "small",
+    "sweep": 3,
+    "number_of_arms": 10,
+    "rounds": 1000,
+    "optimal_arm_index": 5,
+    "top_exploited_arm": 5,
+    "optimal_arm_probability": 0.95706260205032,
+    "total_rewards": 941,
+    "regret": 27.349356477510703,
+    "pulls_per_arm": [
+        3,
+        1,
+        10,
+        2,
+        7,
+        883,
+        1,
+        11,
+        19,
+        63
+    ]
+}

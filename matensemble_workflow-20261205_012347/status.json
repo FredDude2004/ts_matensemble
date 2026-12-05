@@ -1,0 +1,33 @@
+{
+  "schema_version": 2,
+  "workflow": {
+    "id": "191759c1-53f1-402d-ad1f-ae4f83eed577",
+    "name": "matensemble_workflow-20261205_012347",
+    "campaign": "ts_matensemble",
+    "state": "completed",
+    "started_at": "2026-12-05T01:23:51.837Z",
+    "updated_at": "2026-12-05T01:24:26.617Z",
+    "finished_at": "2026-12-05T01:24:26.617Z",
+    "elapsed_seconds": 34.781
+  },
+  "allocation": {
+    "nodes": 1,
+    "cores_per_node": 3,
+    "gpus_per_node": 0,
+    "total_cores": 3,
+    "total_gpus": 0
+  },
+  "current": {
+    "sequence": 91,
+    "pending": 0,
+    "ready": 0,
+    "blocked": 0,
+    "running": 0,
+    "completed": 84,
+    "failed": 0,
+    "free_cores": 3,
+    "free_gpus": 0
+  },
+  "failures": [],
+  "history_file": "status_history.jsonl"
+}
