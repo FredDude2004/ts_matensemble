@@ -1,0 +1,57 @@
+
+THOMPSON SAMPLING REPORT
+========================
+
+Best arm: Arm 6 (true probability: 0.9571)
+The arm with the highest actual probability of reward.
+
+Most exploited arm: Arm 6 (46 pulls)
+The arm Thompson Sampling selected most frequently.
+
+Total rewards: 71/100 (71.00%)
+The overall success rate of the experiment.
+
+Cumulative regret: 19.0552
+Total expected reward lost from selecting suboptimal arms.
+
+Average regret: 0.1906
+Expected reward lost per decision. Lower is better.
+
+FULL EXPERIMENT STATE
+=====================
+{
+    "time-steps": 100,
+    "probabilities": "/home/fred/Desktop/github.com/FredDude2004/ts_matensemble/probabilities/small.npy",
+    "num_arms": 10,
+    "best_arm": 6,
+    "best_probability": 0.95706260205032,
+    "shape": 1.0,
+    "scale": 2.0,
+    "regret": 19.05520142576071,
+    "completed": 100,
+    "generated": 100,
+    "alpha": [
+        1,
+        3,
+        1,
+        1,
+        4,
+        43,
+        4,
+        2,
+        13,
+        9
+    ],
+    "beta": [
+        3,
+        3,
+        4,
+        3,
+        3,
+        5,
+        5,
+        4,
+        6,
+        3
+    ]
+}

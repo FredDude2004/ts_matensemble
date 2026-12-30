@@ -2,6 +2,6 @@
     "time-steps": 100000
     "probabilities": "/home/fred/Desktop/github.com/FredDude2004/ts_matensemble/probabilities/large.npy"
     "num_arms": 1000,
-    "best_arm": 880,
+    "best_arm": 881,
     "best_probability": 0.9984290135086707
 }

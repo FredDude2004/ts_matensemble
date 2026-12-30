@@ -1,7 +1,7 @@
 {
-    "time-steps": 10000,
+    "time-steps": 1000,
     "probabilities": "/home/fred/Desktop/github.com/FredDude2004/ts_matensemble/probabilities/med.npy",
     "num_arms": 100,
-    "best_arm": 80,
+    "best_arm": 81,
     "best_probability": 0.9914268524293606
 }
