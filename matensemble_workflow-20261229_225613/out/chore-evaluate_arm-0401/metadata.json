@@ -1,0 +1,33 @@
+{
+  "id": "chore-evaluate_arm-0401",
+  "command": [
+    "/home/fred/miniforge3/envs/flux-env/bin/python",
+    "-m",
+    "matensemble.runtime_worker",
+    "--chore-id",
+    "chore-evaluate_arm-0401",
+    "--spec-file",
+    "/home/fred/Desktop/github.com/FredDude2004/ts_matensemble/matensemble_workflow-20261229_225613/out/chore-evaluate_arm-0401/chore.pickle"
+  ],
+  "chore_type": "PYTHON",
+  "resources": {
+    "num_tasks": 1,
+    "cores_per_task": 1,
+    "gpus_per_task": 0,
+    "mpi": false,
+    "env": null,
+    "inherit_env": true
+  },
+  "chore_qualname": "evaluate_arm",
+  "deps": [],
+  "args": [
+    17,
+    1.722281084306561,
+    "/home/fred/Desktop/github.com/FredDude2004/ts_matensemble/probabilities/med.npy"
+  ],
+  "kwargs": {},
+  "dynopro_args": {},
+  "dynopro_kwargs": {},
+  "nnodes": null,
+  "nice": 0
+}

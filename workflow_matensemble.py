@@ -11,7 +11,10 @@ from matensemble.pipeline import Pipeline
 from matensemble.model import Resources
 from matensemble.chore import ChoreSpec
 
-pipe = Pipeline()
+pipe = Pipeline(
+    reserve_broker_node=False,
+    controller_cores=0,
+)
 STATE_PATH = Path("shared/thompson_state.json").resolve()
 os.environ["MATENSEMBLE_TS_STATE"] = str(STATE_PATH)
 
@@ -39,48 +42,47 @@ def evaluate_arm(arm, wallclock_time, true_probabilities):
 @pipe.strategy(
     bolo_list=["evaluate_arm"],
     name="update_distribution",
-    inherit_env=True,
+    control_side=True,
 )
 def update_distribution(result):
     state_path = Path(os.environ["MATENSEMBLE_TS_STATE"])
+
+    with open(state_path, "r") as f:
+        state = json.load(f)
+
+    arm = result["arm"]
+    reward = result["reward"]
+
+    # Update posterior
+    state["alpha"][arm] += reward
+    state["beta"][arm] += 1 - reward
+
+    state["completed"] += 1
+    state["regret"] += state["best_probability"] - result["arm_prob"]
+
     next_task = None
 
-    # aquire a lock to synchronize the workflow
-    with DistributedJsonLock(state_path, timeout=120):
-        with open(state_path, "r") as f:
-            state = json.load(f)
+    if state["generated"] < state["time-steps"]:
+        rng = np.random.default_rng()
 
-        arm = result["arm"]
-        reward = result["reward"]
+        theta = rng.beta(
+            state["alpha"],
+            state["beta"],
+        )
 
-        # update the posterior
-        state["alpha"][arm] += reward
-        state["beta"][arm] += 1 - reward
+        chosen_arm = int(np.argmax(theta))
+        wallclock_time = float(rng.gamma(shape=state["shape"], scale=state["scale"]))
 
-        state["completed"] += 1
-        state["regret"] += state["best_probability"] - result["arm_prob"]
+        state["generated"] += 1
 
-        # check ending conditions
-        if state["generated"] < state["time-steps"]:
-            rng = np.random.default_rng()
+        next_task = (chosen_arm, wallclock_time)
 
-            theta = rng.beta(state["alpha"], state["beta"])
-
-            chosen_arm = int(np.argmax(theta))
-
-            wallclock_time = float(
-                rng.gamma(shape=state["shape"], scale=state["scale"])
-            )
-
-            state["generated"] += 1
-            next_task = (chosen_arm, wallclock_time)
-
-        update_shared_json(state_path, state)
+    with open(state_path, "w") as f:
+        json.dump(state, f, indent=4)
 
     if next_task is None:
         return None
 
-    # spawn the next chore using thompson sampling
     return ChoreSpec(
         args=(
             next_task[0],
@@ -171,5 +173,5 @@ if __name__ == "__main__":
         json.dump(state, f, indent=4)
 
     future = pipe.submit(buffer_time=0.0, adaptive=True)
-    pipe.results()
+    pipe.results(timeout=1_000_000)
     write_report()
