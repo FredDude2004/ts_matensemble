@@ -27,35 +27,33 @@ https://web.stanford.edu/~bvr/pubs/TS_Tutorial.pdf
 
 ## Experiment
 
-There are four experiment sizes: Small, Medium, Large, and X-Large. Each size determines three things:
+There are four experiment sizes: Small, Medium, Large, and X-Large where:
 
 - **K:** The number of arms in each Thompson Sampling problem.
-- **T:** The number of time steps (rounds) in each problem.
-- **Number of problems:** The number of independent Thompson Sampling problems to run.
+- **T:** The number of time steps in each problem.
 
-| Size      | K     | T         | Number of problems |
-|---|---:|---:|---:|
-| Small     | 10    | 100       | 100                |
-| Medium    | 100   | 1,000     | 1,000              |
-| Large     | 1,000 | 10,000    | 1,000              |
-| X-Large   | 1,000 | 100,000   | 10,000             |
+| Size      | K     | T         |
+|---:|---:|---:|
+| Small     | 10    | 100       |
+| Medium    | 100   | 1,000     |
+| Large     | 1,000 | 10,000    |
+| X-Large   | 1,000 | 100,000   |
 
-Each problem is independent and has its own randomly generated arm probabilities (stored in the
-probabilities directory). Thompson Sampling runs on each problem separately, attempting to identify
-the arm with the highest probability of success.
+Each arm has a randomly assigned probability of giving a reward. These probabilities are stored in
+the probabilities directory.
 
-For example, the Small configuration runs 100 independent problems. Each problem has 10 arms and
-runs for 1,000 rounds.
+At the beginning, the workflow tries every arm once. After that, Thompson Sampling uses the results
+to decide which arm to try next.
 
-## Scaling the Experiment
+## Results
 
-The number of problems is configurable, so you can choose how many independent Thompson Sampling
-problems to run. This allows us to control how much parallel work is available and scale the
-experiment beyond the default configurations.
+At the end of the experiment, a report is created in the reports, directory which includes:
 
-The experiment is also divided into smaller chunks of rounds. Chunks belonging to the same problem
-must run sequentially because each chunk depends on the results of the previous one. However,
-different problems are independent and can run in parallel.
+- Best arm: The arm with the highest actual chance of giving a reward.
+- Most exploited arm: The arm selected most often by Thompson Sampling.
+- Total rewards: The number of successful pulls.
+- Regret: The expected rewards lost by not always choosing the best arm.
 
-This gives us a way to experiment with different problem sizes, numbers of independent tasks, and
-chunk sizes when benchmarking MatEnsemble.
+There are adaptations of the same workflow that work with Parsl, JobFlow and Executorlib which will
+be compared with MatEnsemble.
+
