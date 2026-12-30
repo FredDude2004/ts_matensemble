@@ -1,275 +1,175 @@
 import json
 import os
+import time
 
 import numpy as np
 
 from pathlib import Path
 
+from lock import DistributedJsonLock, update_shared_json
 from matensemble.pipeline import Pipeline
+from matensemble.model import Resources
+from matensemble.chore import ChoreSpec
 
 pipe = Pipeline()
-
-
-# HELPERS
-# -------
-
-
-def thompson_sampling(probabilities, alpha, beta, rng):
-    """Select an arm and observe its Bernoulli reward."""
-
-    theta = rng.beta(alpha, beta)
-
-    chosen_arm = int(np.argmax(theta))
-
-    reward = int(rng.random() < probabilities[chosen_arm])
-
-    return chosen_arm, reward
-
-
-def update_distribution(alpha, beta, chosen_arm, reward):
-    """Update the posterior distribution for the selected arm."""
-
-    if reward == 1:
-        alpha[chosen_arm] += 1
-    else:
-        beta[chosen_arm] += 1
-
+STATE_PATH = Path("shared/thompson_state.json").resolve()
+os.environ["MATENSEMBLE_TS_STATE"] = str(STATE_PATH)
 
 # CHORES
 # ------
 
 
 @pipe.chore()
-def run_experiment(
-    state,
-    probabilities_file,
-    num_rounds,
-):
-    """
-    Run Thompson Sampling for a chunk of rounds.
-    """
-
-    probabilities = np.load(probabilities_file)
+def evaluate_arm(arm, wallclock_time, true_probabilities):
+    probabilities = np.load(Path(true_probabilities).resolve())
+    arm_prob = probabilities[arm]
 
     rng = np.random.default_rng()
+    reward = int(rng.binomial(n=1, p=arm_prob))
 
-    alpha = np.array(state["alpha"], dtype=np.int64)
-    beta = np.array(state["beta"], dtype=np.int64)
-
-    # we find the best probability to calculate the regret throughout the run
-    # regret = sum(best_arm - chosen_arm for ever_run)
-    best_probability = float(np.max(probabilities))
-    cumulative_regret = state["cumulative_regret"]
-    rounds_completed = state["rounds_completed"]
-
-    for _ in range(num_rounds):
-
-        chosen_arm, reward = thompson_sampling(
-            probabilities,
-            alpha,
-            beta,
-            rng,
-        )
-
-        # Pseudo-regret for this round.
-        cumulative_regret += best_probability - probabilities[chosen_arm]
-
-        update_distribution(
-            alpha,
-            beta,
-            chosen_arm,
-            reward,
-        )
+    time.sleep(wallclock_time)
 
     return {
-        "alpha": alpha.tolist(),
-        "beta": beta.tolist(),
-        "cumulative_regret": float(cumulative_regret),
-        "rounds_completed": rounds_completed + num_rounds,
+        "arm": arm,
+        "arm_prob": arm_prob,
+        "reward": reward,
     }
 
 
-@pipe.chore()
-def write_report(
-    state,
-    probabilities_file,
-    experiment_size,
-    sweep,
-    filename,
-):
-    """
-    Calculate final metrics and write the experiment report.
-    """
+@pipe.strategy(
+    bolo_list=["evaluate_arm"],
+    name="update_distribution",
+    inherit_env=True,
+)
+def update_distribution(result):
+    state_path = Path(os.environ["MATENSEMBLE_TS_STATE"])
+    next_task = None
 
-    probabilities = np.load(
-        probabilities_file,
-        mmap_mode="r",
+    # aquire a lock to synchronize the workflow
+    with DistributedJsonLock(state_path, timeout=120):
+        with open(state_path, "r") as f:
+            state = json.load(f)
+
+        arm = result["arm"]
+        reward = result["reward"]
+
+        # update the posterior
+        state["alpha"][arm] += reward
+        state["beta"][arm] += 1 - reward
+
+        state["completed"] += 1
+        state["regret"] += state["best_probability"] - result["arm_prob"]
+
+        # check ending conditions
+        if state["generated"] < state["time-steps"]:
+            rng = np.random.default_rng()
+
+            theta = rng.beta(state["alpha"], state["beta"])
+
+            chosen_arm = int(np.argmax(theta))
+
+            wallclock_time = float(
+                rng.gamma(shape=state["shape"], scale=state["scale"])
+            )
+
+            state["generated"] += 1
+            next_task = (chosen_arm, wallclock_time)
+
+        update_shared_json(state_path, state)
+
+    if next_task is None:
+        return None
+
+    # spawn the next chore using thompson sampling
+    return ChoreSpec(
+        args=(
+            next_task[0],
+            next_task[1],
+            state["probabilities"],
+        ),
+        kwargs={},
+        qualname="evaluate_arm",
+        resources=Resources(),
+        nice=0,
     )
 
-    alpha = state["alpha"]
-    beta = state["beta"]
 
-    num_arms = len(probabilities)
-    rounds = int(state["rounds_completed"])
+def write_report():
+    with open(os.environ["MATENSEMBLE_TS_STATE"], "r") as f:
+        state = json.load(f)
 
-    best_arm = int(np.argmax(probabilities))
-    best_probability = float(probabilities[best_arm])
+    probabilities = np.load(state["probabilities"])
+    pulls = np.array([a + b - 2 for a, b in zip(state["alpha"], state["beta"])])
 
-    pulls_per_arm = np.array([alpha[i] + beta[i] - 2 for i in range(num_arms)])
+    total_pulls = int(pulls.sum())
+    rewards = int(sum(state["alpha"]) - state["num_arms"])
+    best_arm = int(np.argmax(probabilities)) + 1
+    top_arm = int(np.argmax(pulls)) + 1
 
-    top_exploited_arm = int(np.argmax(pulls_per_arm))
+    regret = state["regret"]
+    avg_regret = regret / total_pulls
 
-    total_rewards = int(sum(alpha) - num_arms)
+    report = f"""
+THOMPSON SAMPLING REPORT
+========================
 
-    report = {
-        "experiment_size": experiment_size,
-        "sweep": int(sweep),
-        "number_of_arms": num_arms,
-        "rounds": rounds,
-        "optimal_arm_index": best_arm,
-        "top_exploited_arm": top_exploited_arm,
-        "optimal_arm_probability": best_probability,
-        "total_rewards": total_rewards,
-        "regret": float(state["cumulative_regret"]),
-        "pulls_per_arm": pulls_per_arm.tolist(),
-    }
+Best arm: Arm {best_arm} (true probability: {probabilities[best_arm-1]:.4f})
+The arm with the highest actual probability of reward.
 
-    report_dir = Path(__file__).resolve().parent / "reports" / "matensemble"
-    report_dir.mkdir(parents=True, exist_ok=True)
-    filename = report_dir / f"{experiment_size}_sweep_{sweep}.json"
+Most exploited arm: Arm {top_arm} ({pulls[top_arm-1]} pulls)
+The arm Thompson Sampling selected most frequently.
 
-    with open(filename, "w") as file:
-        json.dump(report, file, indent=4)
+Total rewards: {rewards}/{total_pulls} ({rewards/total_pulls:.2%})
+The overall success rate of the experiment.
 
-    return report
+Cumulative regret: {regret:.4f}
+Total expected reward lost from selecting suboptimal arms.
 
+Average regret: {avg_regret:.4f}
+Expected reward lost per decision. Lower is better.
 
-# ------------------------------------------------------------
-# Experiment configuration
-# ------------------------------------------------------------
+FULL EXPERIMENT STATE
+=====================
+{json.dumps(state, indent=4)}
+"""
 
-
-def get_number_of_rounds(experiment_size):
-    """Return the number of Thompson Sampling rounds."""
-
-    rounds = {
-        "small": 1_000,
-        "med": 10_000,
-        "large": 100_000,
-        "xlarge": 1_000_000,
-    }
-
-    if experiment_size not in rounds:
-        raise ValueError(
-            "experiment_size must be " "'small', 'med', 'large', or 'xlarge'"
-        )
-
-    return rounds[experiment_size]
+    Path("reports").mkdir(exist_ok=True)
+    Path("reports/thompson_report.txt").write_text(report)
+    print(report)
 
 
-# ------------------------------------------------------------
-# Main workflow
-# ------------------------------------------------------------
-
-
-def main(
-    experiment_size,
-    round_chunk_size,
-    num_sweeps,
-):
-    """
-    Run multiple independent Thompson Sampling experiments.
-    """
-
-    num_rounds = get_number_of_rounds(experiment_size)
-    probabilities_file = Path(f"probabilities/{experiment_size}.npy").resolve()
-
-    probabilities = np.load(probabilities_file)
-    num_arms = len(probabilities)
-
-    os.makedirs("reports", exist_ok=True)
-
-    print("Experiment size:", experiment_size)
-    print("Number of arms:", num_arms)
-    print("Number of rounds:", num_rounds)
-    print("Number of sweeps:", num_sweeps)
-    print("Round chunk size:\n", round_chunk_size)
-
-    reports = []
-
-    for sweep in range(num_sweeps):
-
-        print(f"Starting sweep {sweep}")
-
-        # Initial Thompson Sampling state.
-        state = {
-            "alpha": [1] * num_arms,
-            "beta": [1] * num_arms,
-            "cumulative_regret": 0.0,
-            "rounds_completed": 0,
-        }
-
-        chunk_number = 0
-
-        for start in range(
-            0,
-            num_rounds,
-            round_chunk_size,
-        ):
-
-            chunk_rounds = min(
-                round_chunk_size,
-                num_rounds - start,
-            )
-
-            state = run_experiment(
-                state,
-                probabilities_file,
-                chunk_rounds,
-            )
-
-            chunk_number += 1
-
-        report_filename = f"reports/" f"{experiment_size}_" f"sweep_{sweep}.json"
-
-        report = write_report(
-            state,
-            probabilities_file,
-            experiment_size,
-            sweep,
-            report_filename,
-        )
-
-        reports.append(report)
-
-    # Submit the workflow and print the results
-    future = pipe.submit()
-    future.result()
-
-    print("\n", "=" * 60)
-    print("EXPERIMENT RESULTS")
-    print("=" * 60)
-
-    for report_reference in reports:
-        report = report_reference.result()
-        print(f"\nSweep: {report['sweep']}")
-        print(f"Rounds: {report['rounds']}")
-        print(f"Optimal arm: {report['optimal_arm_index']}")
-        print(f"Optimal probability: {report['optimal_arm_probability']:.6f}")
-        print(f"Most Exploited Arm: {report['top_exploited_arm']}")
-        print(f"Total rewards: {report['total_rewards']}")
-        print(f"Regret: {report['regret']:.6f}\n\n")
+# DRIVER
+# ------
 
 
 if __name__ == "__main__":
-    size = (
-        input("Enter size of experiment (small, med, large, xlarge): ").strip().lower()
-    )
-    chunk_size = int(input("Enter rounds per task/chunk: "))
-    sweeps = int(input("Enter how many times to run the experiment: "))
+    size = input("Enter experiment size (small, med, large, xlarge): ").strip().lower()
+    with open(Path(f"experiements/{size}.json").resolve(), "r") as f:
+        state = json.load(f)
 
-    main(
-        experiment_size=size,
-        round_chunk_size=chunk_size,
-        num_sweeps=sweeps,
-    )
+    # gamma distribution parameters to simulate differing wallclock times
+    state["shape"] = float(input("Enter alpha parameter for gamma dist: "))
+    state["scale"] = float(input("Enter theta parameter for gamma dist: "))
+    state["regret"] = 0.0
+    state["completed"] = 0
+    state["generated"] = 0
+
+    state["alpha"] = [1] * state["num_arms"]
+    state["beta"] = [1] * state["num_arms"]
+
+    rng = np.random.default_rng()
+
+    # initial batch explore each arm at least once
+    for i in range(state["num_arms"]):
+        wallclock_time = rng.gamma(state["shape"], state["scale"])
+        evaluate_arm(i, wallclock_time, state["probabilities"])
+
+        state["generated"] += 1
+
+    os.makedirs("shared/", exist_ok=True)
+    with open("shared/thompson_state.json", "w", encoding="utf-8") as f:
+        json.dump(state, f, indent=4)
+
+    future = pipe.submit(buffer_time=0.0, adaptive=True)
+    pipe.results()
+    write_report()
