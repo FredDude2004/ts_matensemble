@@ -1,3 +1,4 @@
+import argparse
 import json
 import os
 import time
@@ -41,48 +42,51 @@ def evaluate_arm(arm, wallclock_time, true_probabilities):
 
 @pipe.strategy(
     bolo_list=["evaluate_arm"],
-    name="update_distribution",
+    inherit_env=True,
     control_side=True,
 )
 def update_distribution(result):
     state_path = Path(os.environ["MATENSEMBLE_TS_STATE"])
 
-    with open(state_path, "r") as f:
-        state = json.load(f)
-
-    arm = result["arm"]
-    reward = result["reward"]
-
-    # Update posterior
-    state["alpha"][arm] += reward
-    state["beta"][arm] += 1 - reward
-
-    state["completed"] += 1
-    state["regret"] += state["best_probability"] - result["arm_prob"]
-
     next_task = None
 
-    if state["generated"] < state["time-steps"]:
-        rng = np.random.default_rng()
+    # aquire a lock to synchronize the workflow
+    with DistributedJsonLock(state_path, timeout=120):
+        with open(state_path, "r") as f:
+            state = json.load(f)
 
-        theta = rng.beta(
-            state["alpha"],
-            state["beta"],
-        )
+        arm = result["arm"]
+        reward = result["reward"]
 
-        chosen_arm = int(np.argmax(theta))
-        wallclock_time = float(rng.gamma(shape=state["shape"], scale=state["scale"]))
+        # Update posterior
+        state["alpha"][arm] += reward
+        state["beta"][arm] += 1 - reward
 
-        state["generated"] += 1
+        state["completed"] += 1
+        state["regret"] += state["best_probability"] - result["arm_prob"]
 
-        next_task = (chosen_arm, wallclock_time)
+        next_task = None
 
-    with open(state_path, "w") as f:
-        json.dump(state, f, indent=4)
+        if state["generated"] < state["time-steps"]:
+            rng = np.random.default_rng()
+
+            theta = rng.beta(state["alpha"], state["beta"])
+
+            chosen_arm = int(np.argmax(theta))
+            wallclock_time = float(
+                rng.gamma(shape=state["shape"], scale=state["scale"])
+            )
+
+            state["generated"] += 1
+
+            next_task = (chosen_arm, wallclock_time)
+
+        update_shared_json(state_path, state)
 
     if next_task is None:
         return None
 
+    # spawn the next chore using thompson sampling
     return ChoreSpec(
         args=(
             next_task[0],
@@ -145,13 +149,36 @@ FULL EXPERIMENT STATE
 
 
 if __name__ == "__main__":
-    size = input("Enter experiment size (small, med, large, xlarge): ").strip().lower()
-    with open(Path(f"experiements/{size}.json").resolve(), "r") as f:
+    parser = argparse.ArgumentParser(
+        description="Run experiment with gamma distribution parameters."
+    )
+
+    # Positional argument restricted to specific choices
+    parser.add_argument(
+        "size",
+        type=str.lower,
+        choices=["small", "med", "large", "xlarge"],
+        help="Experiment size (small, med, large, xlarge)",
+    )
+
+    # Positional float arguments for alpha and theta
+    parser.add_argument(
+        "shape", type=float, help="Alpha parameter (shape) for gamma dist"
+    )
+    parser.add_argument(
+        "scale", type=float, help="Theta parameter (scale) for gamma dist"
+    )
+
+    args = parser.parse_args()
+
+    # Load JSON using the parsed size argument
+    with open(Path(f"experiements/{args.size}.json").resolve(), "r") as f:
         state = json.load(f)
 
-    # gamma distribution parameters to simulate differing wallclock times
-    state["shape"] = float(input("Enter alpha parameter for gamma dist: "))
-    state["scale"] = float(input("Enter theta parameter for gamma dist: "))
+    # Assign parsed floats directly
+    state["shape"] = args.shape
+    state["scale"] = args.scale
+
     state["regret"] = 0.0
     state["completed"] = 0
     state["generated"] = 0

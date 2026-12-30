@@ -12,129 +12,129 @@ Generated pulls: 1000
 Completed pulls: 1000
 Gamma shape: 2.0
 Gamma scale: 1.0 seconds
-Maximum in-flight tasks: 4
-Observed maximum in-flight tasks: 4
+Maximum in-flight tasks: 16
+Observed maximum in-flight tasks: 16
 
 THOMPSON SAMPLING RESULTS
 ------------------------
 Best arm: Arm 81 (true probability: 0.9914)
-Most selected arm: Arm 81 (191 pulls)
-Total rewards: 867/1000 (86.70%)
-Cumulative regret: 123.3947
-Average regret: 0.1234
+Most selected arm: Arm 68 (144 pulls)
+Total rewards: 866/1000 (86.60%)
+Cumulative regret: 114.7175
+Average regret: 0.1147
 
 TIMING
 ------
-Parsl/Flux setup: 0.085 seconds
-Workflow wall clock: 683.897 seconds
-Parsl cleanup: 0.229 seconds
-Tasks per workflow second: 1.462
+Parsl/Flux setup: 0.082 seconds
+Workflow wall clock: 237.533 seconds
+Parsl cleanup: 0.211 seconds
+Tasks per workflow second: 4.210
 
-Requested Gamma delay: mean=1.985s, median=1.647s, p95=4.749s
-Measured sleep:         mean=1.986s, median=1.648s, p95=4.749s
-Measured task time:     mean=1.991s, median=1.653s, p95=4.754s
+Requested Gamma delay: mean=1.987s, median=1.648s, p95=4.616s
+Measured sleep:         mean=1.987s, median=1.649s, p95=4.616s
+Measured task time:     mean=2.003s, median=1.672s, p95=4.629s
 
 PULLS PER ARM
 -------------
-Arm   1:       2 pulls | true probability=0.6134
-Arm   2:       2 pulls | true probability=0.1194
-Arm   3:       1 pulls | true probability=0.8215
-Arm   4:      58 pulls | true probability=0.9220
-Arm   5:       2 pulls | true probability=0.4080
-Arm   6:      13 pulls | true probability=0.9683
-Arm   7:       5 pulls | true probability=0.8619
-Arm   8:      17 pulls | true probability=0.9708
-Arm   9:       1 pulls | true probability=0.7789
+Arm   1:       4 pulls | true probability=0.6134
+Arm   2:       1 pulls | true probability=0.1194
+Arm   3:       4 pulls | true probability=0.8215
+Arm   4:      20 pulls | true probability=0.9220
+Arm   5:       1 pulls | true probability=0.4080
+Arm   6:      21 pulls | true probability=0.9683
+Arm   7:       7 pulls | true probability=0.8619
+Arm   8:      65 pulls | true probability=0.9708
+Arm   9:      12 pulls | true probability=0.7789
 Arm  10:       1 pulls | true probability=0.0438
-Arm  11:       1 pulls | true probability=0.6779
-Arm  12:      13 pulls | true probability=0.7885
-Arm  13:       6 pulls | true probability=0.6583
-Arm  14:       1 pulls | true probability=0.1165
-Arm  15:       2 pulls | true probability=0.1665
-Arm  16:      22 pulls | true probability=0.9642
-Arm  17:       4 pulls | true probability=0.8673
-Arm  18:     151 pulls | true probability=0.9659
+Arm  11:       4 pulls | true probability=0.6779
+Arm  12:       7 pulls | true probability=0.7885
+Arm  13:       1 pulls | true probability=0.6583
+Arm  14:       2 pulls | true probability=0.1165
+Arm  15:       1 pulls | true probability=0.1665
+Arm  16:       9 pulls | true probability=0.9642
+Arm  17:      16 pulls | true probability=0.8673
+Arm  18:      24 pulls | true probability=0.9659
 Arm  19:       1 pulls | true probability=0.5994
-Arm  20:      11 pulls | true probability=0.9174
-Arm  21:       3 pulls | true probability=0.5575
-Arm  22:      47 pulls | true probability=0.8467
-Arm  23:      17 pulls | true probability=0.7322
-Arm  24:       1 pulls | true probability=0.7768
-Arm  25:       5 pulls | true probability=0.5193
+Arm  20:       1 pulls | true probability=0.9174
+Arm  21:       1 pulls | true probability=0.5575
+Arm  22:       4 pulls | true probability=0.8467
+Arm  23:       2 pulls | true probability=0.7322
+Arm  24:       3 pulls | true probability=0.7768
+Arm  25:       2 pulls | true probability=0.5193
 Arm  26:       1 pulls | true probability=0.0765
-Arm  27:       1 pulls | true probability=0.3135
-Arm  28:       1 pulls | true probability=0.2774
+Arm  27:       2 pulls | true probability=0.3135
+Arm  28:       2 pulls | true probability=0.2774
 Arm  29:       1 pulls | true probability=0.2378
-Arm  30:      32 pulls | true probability=0.9540
-Arm  31:       6 pulls | true probability=0.8519
+Arm  30:      41 pulls | true probability=0.9540
+Arm  31:      15 pulls | true probability=0.8519
 Arm  32:       1 pulls | true probability=0.1475
-Arm  33:       9 pulls | true probability=0.7812
+Arm  33:       1 pulls | true probability=0.7812
 Arm  34:       1 pulls | true probability=0.1406
 Arm  35:       1 pulls | true probability=0.4162
-Arm  36:      23 pulls | true probability=0.8445
-Arm  37:       4 pulls | true probability=0.3184
-Arm  38:      10 pulls | true probability=0.8196
+Arm  36:       5 pulls | true probability=0.8445
+Arm  37:       1 pulls | true probability=0.3184
+Arm  38:       1 pulls | true probability=0.8196
 Arm  39:       1 pulls | true probability=0.3978
 Arm  40:       1 pulls | true probability=0.1957
 Arm  41:       1 pulls | true probability=0.1416
 Arm  42:       1 pulls | true probability=0.3823
-Arm  43:       9 pulls | true probability=0.6943
-Arm  44:       2 pulls | true probability=0.1704
-Arm  45:       1 pulls | true probability=0.4492
-Arm  46:       3 pulls | true probability=0.5940
-Arm  47:       1 pulls | true probability=0.8480
-Arm  48:       5 pulls | true probability=0.5616
+Arm  43:       5 pulls | true probability=0.6943
+Arm  44:       1 pulls | true probability=0.1704
+Arm  45:       5 pulls | true probability=0.4492
+Arm  46:       1 pulls | true probability=0.5940
+Arm  47:      15 pulls | true probability=0.8480
+Arm  48:       1 pulls | true probability=0.5616
 Arm  49:       1 pulls | true probability=0.3135
-Arm  50:       9 pulls | true probability=0.8968
+Arm  50:      28 pulls | true probability=0.8968
 Arm  51:       2 pulls | true probability=0.2257
-Arm  52:       2 pulls | true probability=0.2039
-Arm  53:       1 pulls | true probability=0.6502
-Arm  54:       3 pulls | true probability=0.6399
-Arm  55:       3 pulls | true probability=0.2082
-Arm  56:       4 pulls | true probability=0.9700
-Arm  57:       5 pulls | true probability=0.6667
-Arm  58:       1 pulls | true probability=0.6963
-Arm  59:       2 pulls | true probability=0.6140
+Arm  52:       1 pulls | true probability=0.2039
+Arm  53:       4 pulls | true probability=0.6502
+Arm  54:       1 pulls | true probability=0.6399
+Arm  55:       1 pulls | true probability=0.2082
+Arm  56:      72 pulls | true probability=0.9700
+Arm  57:       2 pulls | true probability=0.6667
+Arm  58:      12 pulls | true probability=0.6963
+Arm  59:       1 pulls | true probability=0.6140
 Arm  60:       1 pulls | true probability=0.0933
 Arm  61:       1 pulls | true probability=0.1419
-Arm  62:       9 pulls | true probability=0.8028
+Arm  62:       3 pulls | true probability=0.8028
 Arm  63:       3 pulls | true probability=0.7196
 Arm  64:       1 pulls | true probability=0.1805
-Arm  65:       2 pulls | true probability=0.8308
-Arm  66:      18 pulls | true probability=0.8344
-Arm  67:       6 pulls | true probability=0.9767
-Arm  68:     124 pulls | true probability=0.9777
-Arm  69:       1 pulls | true probability=0.8525
+Arm  65:       8 pulls | true probability=0.8308
+Arm  66:      13 pulls | true probability=0.8344
+Arm  67:     125 pulls | true probability=0.9767
+Arm  68:     144 pulls | true probability=0.9777
+Arm  69:      20 pulls | true probability=0.8525
 Arm  70:       1 pulls | true probability=0.0063
-Arm  71:       1 pulls | true probability=0.3536
-Arm  72:       3 pulls | true probability=0.2239
-Arm  73:       2 pulls | true probability=0.5431
-Arm  74:       5 pulls | true probability=0.6195
-Arm  75:       3 pulls | true probability=0.2715
-Arm  76:       1 pulls | true probability=0.1413
-Arm  77:       2 pulls | true probability=0.3758
-Arm  78:       2 pulls | true probability=0.1004
-Arm  79:       4 pulls | true probability=0.9145
+Arm  71:       2 pulls | true probability=0.3536
+Arm  72:       1 pulls | true probability=0.2239
+Arm  73:       1 pulls | true probability=0.5431
+Arm  74:       2 pulls | true probability=0.6195
+Arm  75:       1 pulls | true probability=0.2715
+Arm  76:       2 pulls | true probability=0.1413
+Arm  77:       1 pulls | true probability=0.3758
+Arm  78:       3 pulls | true probability=0.1004
+Arm  79:      60 pulls | true probability=0.9145
 Arm  80:       1 pulls | true probability=0.4110
-Arm  81:     191 pulls | true probability=0.9914
-Arm  82:       2 pulls | true probability=0.3380
+Arm  81:      88 pulls | true probability=0.9914
+Arm  82:       1 pulls | true probability=0.3380
 Arm  83:       1 pulls | true probability=0.2419
-Arm  84:       1 pulls | true probability=0.6805
+Arm  84:       2 pulls | true probability=0.6805
 Arm  85:       1 pulls | true probability=0.1755
 Arm  86:       2 pulls | true probability=0.1933
-Arm  87:       1 pulls | true probability=0.6054
-Arm  88:      10 pulls | true probability=0.8557
-Arm  89:       1 pulls | true probability=0.6429
-Arm  90:       1 pulls | true probability=0.6911
+Arm  87:       5 pulls | true probability=0.6054
+Arm  88:       2 pulls | true probability=0.8557
+Arm  89:       5 pulls | true probability=0.6429
+Arm  90:       4 pulls | true probability=0.6911
 Arm  91:       2 pulls | true probability=0.2203
-Arm  92:       1 pulls | true probability=0.5113
-Arm  93:       9 pulls | true probability=0.8475
-Arm  94:      25 pulls | true probability=0.8013
-Arm  95:       1 pulls | true probability=0.8171
-Arm  96:       4 pulls | true probability=0.4195
-Arm  97:       1 pulls | true probability=0.1100
-Arm  98:       8 pulls | true probability=0.8479
-Arm  99:       1 pulls | true probability=0.4497
-Arm 100:      10 pulls | true probability=0.8966
+Arm  92:       2 pulls | true probability=0.5113
+Arm  93:       6 pulls | true probability=0.8475
+Arm  94:       3 pulls | true probability=0.8013
+Arm  95:      17 pulls | true probability=0.8171
+Arm  96:       7 pulls | true probability=0.4195
+Arm  97:       3 pulls | true probability=0.1100
+Arm  98:       3 pulls | true probability=0.8479
+Arm  99:       2 pulls | true probability=0.4497
+Arm 100:       6 pulls | true probability=0.8966
 
 Full state: shared/parsl_thompson_state.json

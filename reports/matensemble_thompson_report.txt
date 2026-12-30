@@ -17,6 +17,8 @@ Total expected reward lost from selecting suboptimal arms.
 Average regret: 0.1440
 Expected reward lost per decision. Lower is better.
 
+Experiment runtime: 194.4018 seconds
+
 FULL EXPERIMENT STATE
 =====================
 {
