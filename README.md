@@ -18,7 +18,7 @@ she develop a sequential strategy for pulling arms that balances this tradeoff a
 cumulative payout earned?
 
 Suppose there are K actions, and when played, any action yields either a success or a failure.
-Action $k ∈ {1, ..., K}$ produces a success with probability $θ_k ∈ [0, 1]$. The success
+Action $k ∈ \{1, ..., K\}$ produces a success with probability $θ_k ∈ [0, 1]$. The success
 probabilities $(θ_1, .., θ_K)$ are unknown to the agent, but are fixed over time, and therefore can be
 learned by experimentation. The objective, roughly speaking, is to maximize the cumulative number of
 successes over T periods, where T is relatively large compared to the number of arms K.
