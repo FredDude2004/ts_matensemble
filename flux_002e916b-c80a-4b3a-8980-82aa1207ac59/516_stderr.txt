@@ -1,4 +1,0 @@
-2026-12-29 23:05:54,722 [INFO] Input : /home/fred/Desktop/github.com/FredDude2004/ts_matensemble/flux_002e916b-c80a-4b3a-8980-82aa1207ac59/516_in.pkl
-2026-12-29 23:05:54,722 [INFO] Output : /home/fred/Desktop/github.com/FredDude2004/ts_matensemble/flux_002e916b-c80a-4b3a-8980-82aa1207ac59/516_out.pkl
-2026-12-29 23:05:54,723 [INFO] Read input pickle file
-2026-12-29 23:05:56,635 [INFO] Finished execution
