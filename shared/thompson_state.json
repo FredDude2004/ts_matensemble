@@ -1,0 +1,35 @@
+{
+    "time-steps": 1000,
+    "probabilities": "/home/fred/Desktop/github.com/FredDude2004/ts_matensemble/probabilities/small.npy",
+    "num_arms": 10,
+    "best_arm": 5,
+    "best_probability": 0.95706260205032,
+    "shape": 1.0,
+    "scale": 2.0,
+    "completed": 599,
+    "alpha": [
+        1,
+        1,
+        1,
+        1,
+        6,
+        583,
+        1,
+        1,
+        1,
+        2
+    ],
+    "beta": [
+        2,
+        3,
+        4,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+    ],
+    "generated": 610
+}

@@ -14,12 +14,12 @@ There are four experiment sizes: Small, Medium, Large, and X-Large. Each size de
 - **T:** The number of time steps (rounds) in each problem.
 - **Number of problems:** The number of independent Thompson Sampling problems to run.
 
-| Size | K | T | Number of problems |
+| Size      | K     | T         | Number of problems |
 |---|---:|---:|---:|
-| Small | 10 | 1,000 | 100 |
-| Medium | 100 | 10,000 | 1,000 |
-| Large | 1,000 | 100,000 | 1,000 |
-| X-Large | 1,000 | 1,000,000 | 10,000 |
+| Small     | 10    | 1,000     | 100                |
+| Medium    | 100   | 10,000    | 1,000              |
+| Large     | 1,000 | 100,000   | 1,000              |
+| X-Large   | 1,000 | 1,000,000 | 10,000             |
 
 Each problem is independent and has its own randomly generated arm probabilities (stored in the
 probabilities directory). Thompson Sampling runs on each problem separately, attempting to identify
